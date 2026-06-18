@@ -1,0 +1,149 @@
+================================================================
+  FLASH BRAIN - LISEZMOI (mise en place du jeu en ligne)
+================================================================
+
+Le jeu fonctionne en 3 parties SANS rien configurer :
+  - Entrainement Solo
+  - Multi Local (plusieurs joueurs sur le meme telephone)
+  - Defi du jour
+  - Arcade (mini-jeux, pieces, jokers)
+
+Pour jouer EN LIGNE entre vrais joueurs (creer une salle, partager
+le code/lien, salle d'attente, jouer ENSEMBLE en meme temps, chat,
+classement), il faut un petit serveur temps reel gratuit : Firebase.
+Sans backend, AUCUN jeu HTML ne peut synchroniser deux telephones.
+C'est pour ca que dans l'ancienne version "ca jouait tout seul" :
+la configuration etait vide, donc le jeu basculait sur des bots.
+
+----------------------------------------------------------------
+ETAPE 1 - Creer un projet Firebase (gratuit, 5 minutes)
+----------------------------------------------------------------
+1. Va sur https://console.firebase.google.com
+2. "Ajouter un projet" -> donne un nom (ex: flashbrain) -> Continuer.
+   (Tu peux desactiver Google Analytics, pas necessaire.)
+3. Une fois le projet cree, dans le menu de gauche :
+   Compilation (Build) -> Realtime Database -> "Creer une base de donnees".
+   - Choisis un emplacement (Europe par ex.)
+   - Demarre en "mode test" (regles ouvertes) pour commencer.
+
+----------------------------------------------------------------
+ETAPE 2 - Recuperer ta configuration
+----------------------------------------------------------------
+1. Roue crantee (Parametres du projet) -> onglet "General".
+2. Section "Vos applications" -> clique l'icone Web  </>  .
+3. Donne un surnom (ex: flashbrain-web) -> "Enregistrer l'application".
+4. Firebase affiche un bloc "firebaseConfig" avec apiKey, authDomain,
+   databaseURL, etc. GARDE cette page ouverte.
+
+----------------------------------------------------------------
+ETAPE 3 - Coller la config dans le jeu
+----------------------------------------------------------------
+1. Ouvre le fichier  engine.js  avec un editeur de texte.
+2. Tout en haut, remplace le bloc FB_CFG par TES valeurs :
+
+   const FB_CFG = {
+     apiKey:            "....",
+     authDomain:        "ton-projet.firebaseapp.com",
+     databaseURL:       "https://ton-projet-default-rtdb.firebaseio.com",
+     projectId:         "ton-projet",
+     storageBucket:     "ton-projet.appspot.com",
+     messagingSenderId: "....",
+     appId:             "....",
+   };
+
+   IMPORTANT : "databaseURL" doit etre presente (c'est l'URL de la
+   Realtime Database, finissant par ...firebaseio.com).
+
+3. Enregistre le fichier.
+
+----------------------------------------------------------------
+ETAPE 4 - Regles de la base (pour tester)
+----------------------------------------------------------------
+Dans Realtime Database -> onglet "Regles", pour commencer tu peux
+mettre (lecture/ecriture ouvertes - a restreindre plus tard) :
+
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+Publie les regles.
+
+----------------------------------------------------------------
+ETAPE 5 - Heberger / partager
+----------------------------------------------------------------
+Pour que tes amis ouvrent le lien sur LEUR telephone, le jeu doit
+etre en ligne (pas juste sur ton telephone). Options gratuites :
+  - GitHub Pages
+  - Netlify (glisser-deposer le dossier)
+  - Firebase Hosting
+Mets tout le dossier "flashbrain" en ligne, puis partage l'adresse.
+
+Une fois en ligne :
+  - Menu -> Arene Mondiale -> "Creer une salle" -> choisis le nombre
+    de joueurs max -> tu obtiens un CODE.
+  - Partage le LIEN ou le CODE a tes amis.
+  - Tout le monde arrive dans la SALLE D'ATTENTE (vous voyez les
+    pseudos en direct + un chat).
+  - Quand tout le monde est la, l'hote clique "Demarrer".
+  - Vous jouez ENSEMBLE, en meme temps : le premier qui FLASHE
+    repond. S'il se trompe, les autres peuvent VOLER le point a tour
+    de role. A la fin : classement de la partie.
+  - Une salle "en jeu" apparait dans l'onglet "Salles live" du Monde.
+    Si quelqu'un rejoint pendant une partie, il attend la prochaine.
+
+----------------------------------------------------------------
+NOTE MUSIQUE
+----------------------------------------------------------------
+Les musiques sont generees en direct dans plusieurs styles maison
+(synthwave, lo-fi, arcade, epique, trap), reglables dans Reglages.
+Les vraies chansons TikTok / d'artistes ne peuvent PAS etre
+integrees pour des raisons de droits d'auteur.
+
+Bon jeu ! ⚡
+
+================================================================
+  NOUVEAUTES (version boost) - ce qui marche et comment
+================================================================
+
+FONCTIONNE TOUT DE SUITE, SANS FIREBASE (100% local, reel) :
+  - 10 grades plus durs (Recrue -> Mythe) avec AVANTAGES par grade
+    (multiplicateur de pieces, gemmes offertes, jokers offerts).
+  - Studio Avatar (avatar.html) : peau, visage, yeux, cheveux +
+    couleur, accessoires, aura, tenue. Objets gratuits + payants
+    (pieces/gemmes), certains debloques par le grade.
+  - Livret de Collection (collection.html) : 24 personnages a
+    rarete (Commun/Rare/Epique/Legendaire). Deck de 3 cartes qui
+    donne des bonus passifs (pieces, XP, jokers, chance).
+  - Boutique (shop.html) : packs de cartes (ouverture animee),
+    boosters de jokers, achat de gemmes/pieces.
+  - Nouveaux mini-jeux Arcade : Reflexe, Calcul Eclair, Duel Flash
+    (2 joueurs sur le meme appareil). Chance de gagner une carte.
+  - Competitions mondiales (onglet Monde -> Compet) planifiees de
+    2027 a 2031. Inscription possible des maintenant.
+  - Notifications (cloche en haut des pages -> notifications.html).
+  - Les gemmes (monnaie premium) s'affichent partout.
+
+NECESSITE FIREBASE (vrais joueurs, multi-appareils) :
+  - Amis reels (onglet Monde -> Amis) : inviter par pseudo exact,
+    accepter/refuser, voir grade + presence en ligne, retirer.
+  - Inviter ses adversaires en fin de partie en ligne (resultats).
+  - Chat entre amis (dm.html).
+  - Echanges de cartes entre amis (collection -> Echanges).
+  Sans Firebase, ces ecrans affichent un message clair (jamais de
+  faux joueurs).
+
+NOUVEAUX CHEMINS DANS LA BASE (crees automatiquement, regles de
+test ouvertes suffisantes) :
+  users/{uid}           profil public (pseudo, xp, grade, avatar)
+  friends/{uid}/{ami}   liste d'amis
+  requests/{uid}/{de}   demandes d'amis recues
+  dm/{thread}/{msg}     messages prives
+  trades/{uid}/{push}   propositions d'echange
+  tradeResults/{uid}    confirmation d'echange (applique l'inverse)
+
+Astuce : pour tester les amis/chat/echanges seul, ouvre le jeu
+dans deux navigateurs differents (ou un onglet prive) avec deux
+pseudos differents -> ils se voient et peuvent s'inviter.
